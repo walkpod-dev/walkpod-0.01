@@ -1,0 +1,1383 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111820">
+<title>SONY WALKMAN — Cassette Player</title>
+
+<style>
+:root {
+  --body1:#aeb8c1;
+  --body2:#536779;
+  --body3:#d4dbe0;
+  --ink:#17212b;
+  --accent:#ff8b21;
+  --paper:#f1e4c6;
+  --paper2:#e7d6ad;
+  --metal:#aab5bf;
+}
+
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html,body {
+  margin:0;
+  width:100%;
+  min-height:100%;
+  overflow:hidden;
+  background:#090e13;
+  color:#fff;
+  font-family:Arial,sans-serif;
+  touch-action:pan-y;
+}
+
+body {
+  width:100vw;
+  width:100dvw;
+  height:100vh;
+  height:100dvh;
+}
+
+#app {
+  position:fixed;
+  inset:0;
+  padding:
+    max(54px,calc(env(safe-area-inset-top) + 48px))
+    max(12px,env(safe-area-inset-right))
+    max(18px,env(safe-area-inset-bottom))
+    max(12px,env(safe-area-inset-left));
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  touch-action:pan-y;
+  background:
+    radial-gradient(ellipse at 50% 40%,#34404b 0%,#151c23 48%,#080c11 100%);
+}
+
+.rotate {
+  position:fixed;
+  inset:0;
+  z-index:2000;
+  background:#101820;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:20px;
+  font-size:18px;
+  text-align:center;
+}
+.rotate span {font-size:60px;animation:rotate 2s infinite;}
+@keyframes rotate {to{transform:rotate(90deg)}}
+
+@media (orientation:portrait) {
+  .rotate {display:flex}
+}
+
+.player {
+  width:min(100%,1040px);
+  height:570px;
+  min-height:570px;
+  flex:0 0 auto;
+  margin:auto 0;
+  position:relative;
+  display:grid;
+  grid-template-columns: minmax(0,1fr) 170px;
+  gap:13px;
+  align-items:stretch;
+  perspective:1200px;
+}
+
+.deck {
+  position:relative;
+  min-width:0;
+  height:100%;
+  border-radius:17px;
+  overflow:hidden;
+  padding:clamp(12px,2.4vw,25px);
+  background:
+    linear-gradient(115deg,rgba(255,255,255,.55),transparent 16%,transparent 80%,rgba(0,0,0,.4)),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0px,rgba(255,255,255,.035) 1px,transparent 1px,transparent 3px),
+    linear-gradient(135deg,var(--body1),var(--body2) 45%,var(--body3) 75%,#637687);
+  border:2px solid rgba(255,255,255,.32);
+  box-shadow:
+    0 25px 55px #000b,
+    inset 0 2px 3px #ffffff90,
+    inset 0 -7px 12px #0007;
+  display:flex;
+  flex-direction:column;
+  transition:background .3s;
+}
+
+.deck.black {
+  background:linear-gradient(130deg,#303438,#101214 60%,#373a3d);
+  --ink:#eee0a9;
+}
+.deck.yellow {
+  background:linear-gradient(135deg,#fff15b,#d9a900 60%,#ffdf31);
+  --ink:#25220c;
+}
+.deck.clear {
+  background:
+    repeating-linear-gradient(90deg,#ffffff15 0 1px,transparent 1px 3px),
+    linear-gradient(135deg,#9bbdc4bb,#284650bb 55%,#a7c8c8bb);
+  --ink:#122a30;
+  backdrop-filter:blur(4px);
+}
+
+.screws {
+  position:absolute;
+  inset:7px;
+  pointer-events:none;
+  display:flex;
+  justify-content:space-between;
+}
+.screwcol {display:flex;flex-direction:column;justify-content:space-between;}
+.screw {
+  width:9px;height:9px;border-radius:50%;
+  background:linear-gradient(145deg,#fff,#53616c 60%,#202830);
+  box-shadow:0 1px 3px #000;
+  position:relative;
+}
+.screw:after {
+  content:"";position:absolute;left:2px;right:2px;top:4px;
+  height:1px;background:#202830;transform:rotate(35deg);
+}
+
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:var(--ink);
+  font-weight:900;
+  letter-spacing:2px;
+  text-shadow:0 1px 1px #fff8;
+  font-size:clamp(13px,2vw,22px);
+  flex-shrink:0;
+}
+.topbar small {font-size:9px;letter-spacing:1px;}
+
+.brand {display:flex;align-items:center;gap:8px;}
+.brand .sony {font-weight:1000;font-size:1.3em;letter-spacing:-2px;}
+
+.status {
+  display:flex;gap:7px;align-items:center;
+  font-size:9px;letter-spacing:1px;
+}
+
+.led {
+  width:7px;height:7px;border-radius:50%;
+  background:#3a2616;
+  box-shadow:inset 0 0 3px #000;
+}
+.led.on {
+  background:#ff8a24;
+  box-shadow:0 0 5px #ff8a24,0 0 13px #ff8a24;
+}
+.led.green.on {
+  background:#60e69a;
+  box-shadow:0 0 8px #48ff9a;
+}
+.led.amber.on {
+  background:#ffbf35;
+  box-shadow:0 0 8px #ffb32a;
+}
+
+.model {
+  font-size:8px;
+  letter-spacing:2px;
+  opacity:.75;
+  margin-top:3px;
+}
+
+.cassette-area {
+  flex:1;
+  min-height:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:12px 3px;
+}
+
+.cassette {
+  width:min(100%,680px);
+  height:min(100%,340px);
+  min-height:160px;
+  position:relative;
+  border-radius:13px;
+  overflow:hidden;
+  background:
+    linear-gradient(130deg,#525960,#151a1e 40%,#454c52 70%,#171c20);
+  border:3px solid #b8c0c5;
+  box-shadow:
+    0 9px 18px #000a,
+    inset 0 2px 5px #ffffff35,
+    inset 0 -5px 8px #000;
+  transform:translateY(0);
+  transition:transform .35s;
+  touch-action:pan-y;
+}
+.cassette.inserted {animation:insert .65s ease-out;}
+@keyframes insert {
+  0%{transform:translateY(-25px) scale(.96);opacity:.5}
+  65%{transform:translateY(5px) scale(1.015)}
+  100%{transform:translateY(0) scale(1);opacity:1}
+}
+
+.cassette:before {
+  content:"";
+  position:absolute;inset:5px;
+  border:1px solid #ffffff27;border-radius:8px;
+  pointer-events:none;z-index:5;
+}
+
+.tape-window {
+  position:absolute;
+  inset:8px 8px 8px 8px;
+  border-radius:9px;
+  overflow:hidden;
+  background:
+    linear-gradient(135deg,#25313a,#11171d 45%,#34404a);
+  border:2px solid #05090c;
+  box-shadow:inset 0 0 14px #000;
+}
+
+.tape-window:after {
+  content:"";
+  position:absolute;inset:0;
+  background:
+    linear-gradient(115deg,#ffffff40,transparent 22%,transparent 65%,#ffffff15),
+    linear-gradient(180deg,#ffffff0c,transparent 25%,#0003);
+  pointer-events:none;
+  z-index:4;
+}
+
+.reel {
+  position:absolute;
+  top:50%;
+  width:24%;
+  aspect-ratio:1;
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:
+    repeating-conic-gradient(#c5cbd0 0deg 5deg,#68737d 5deg 10deg);
+  border:5px solid #1d252c;
+  box-shadow:0 0 0 3px #87919a,0 0 0 5px #151b20,inset 0 0 12px #000;
+  animation:spin 3s linear infinite;
+  animation-play-state:paused;
+}
+.reel.left {left:20%;}
+.reel.right {left:80%;animation-direction:reverse;}
+.reel.playing {animation-play-state:running;}
+@keyframes spin {
+  from { transform:translate(-50%,-50%) rotate(0deg); }
+  to   { transform:translate(-50%,-50%) rotate(360deg); }
+}
+
+.reel-core {
+  position:absolute;inset:17%;
+  border-radius:50%;
+  background:
+    repeating-conic-gradient(#c4cbd0 0 25deg,#56616a 25deg 48deg);
+  border:3px solid #222b33;
+  box-shadow:inset 0 0 5px #000;
+}
+.reel-core:after {
+  content:"";
+  position:absolute;inset:30%;
+  border-radius:50%;
+  background:radial-gradient(circle,#111 0 25%,#9da8ae 27% 50%,#333 53%);
+}
+
+.tape-strip {
+  position:absolute;
+  top:50%;
+  left:31%;
+  width:38%;
+  height:3px;
+  background:linear-gradient(90deg,#b4a17a,#f3e5b4,#b4a17a);
+  box-shadow:0 0 4px #f4e3ad;
+  transform:translateY(-50%);
+  z-index:2;
+}
+
+.label {
+  position:absolute;
+  z-index:3;
+  left:27%;
+  top:16%;
+  width:46%;
+  height:68%;
+  border-radius:4px;
+  padding:9px 10px 7px;
+  color:#25251e;
+  background:
+    repeating-linear-gradient(0deg,#00000005 0 1px,transparent 1px 3px),
+    linear-gradient(135deg,var(--paper),var(--paper2));
+  box-shadow:0 2px 7px #0009,inset 0 0 2px #fff;
+  display:flex;
+  flex-direction:column;
+  cursor:pointer;
+  transition:background .3s;
+  overflow:hidden;
+  touch-action:pan-y;
+}
+
+.label.yellow {
+  --paper:#f3dc65;--paper2:#e9c73d;
+  background:linear-gradient(135deg,#f8e98c,#dfbe35);
+}
+.label.sony {
+  --paper:#e6edf2;--paper2:#d4e5ef;
+  background:linear-gradient(135deg,#fff,#c8e0f2);
+}
+.label.maxell {
+  --paper:#333940;--paper2:#171d24;
+  color:#f0e9d8;
+  background:linear-gradient(135deg,#434a50,#151b22);
+}
+
+.label-stripe {
+  position:absolute;left:0;top:0;width:100%;height:8px;
+  background:#ed7d25;
+}
+.label.yellow .label-stripe {background:#d18b12;}
+.label.sony .label-stripe {background:#2567a6;}
+.label.maxell .label-stripe {background:#b4a46d;}
+
+.label-header {
+  margin-top:5px;
+  display:flex;justify-content:space-between;
+  font-size:clamp(7px,1vw,10px);
+  font-weight:900;letter-spacing:1px;
+}
+.song-name {
+  font-family:"Bradley Hand","Marker Felt","Comic Sans MS",cursive;
+  font-weight:bold;
+  font-size:clamp(10px,1.8vw,19px);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  margin-top:8px;
+  text-align:center;
+}
+.song-meta {
+  display:flex;justify-content:space-between;
+  margin-top:auto;
+  font-size:8px;font-weight:bold;
+  opacity:.8;
+}
+.progress-track {
+  height:5px;
+  background:#0003;
+  border-radius:8px;
+  margin-top:7px;
+  overflow:hidden;
+  cursor:pointer;
+  touch-action:pan-y;
+}
+.progress-fill {
+  height:100%;width:0%;
+  background:var(--accent);
+  border-radius:8px;
+}
+.label-footer {
+  display:flex;justify-content:space-between;
+  font-size:7px;letter-spacing:1px;
+  margin-top:5px;font-weight:bold;
+}
+
+.cassette-brand {
+  position:absolute;
+  bottom:9px;left:0;right:0;
+  text-align:center;
+  font-size:7px;letter-spacing:2px;
+  color:#ffffffa0;
+  z-index:4;
+  pointer-events:none;
+}
+
+.playlist {
+  position:absolute;
+  z-index:20;
+  left:27%;
+  top:16%;
+  width:46%;
+  height:68%;
+  background:#12191fef;
+  color:white;
+  border:1px solid #ffffff55;
+  border-radius:5px;
+  display:none;
+  flex-direction:column;
+  overflow:hidden;
+  box-shadow:0 8px 25px #000b;
+}
+.playlist.show {display:flex;}
+.playlist-head {
+  padding:8px;
+  display:flex;justify-content:space-between;
+  font-size:9px;letter-spacing:1px;
+  background:#26343e;
+  flex-shrink:0;
+}
+.playlist-items {overflow:auto;min-height:0;}
+.track {
+  padding:9px 8px;
+  border-bottom:1px solid #ffffff16;
+  font-size:10px;
+  display:flex;gap:8px;
+  align-items:center;
+  cursor:pointer;
+}
+.track.active {background:#d98227;color:#fff;}
+.track-num {opacity:.65;font-variant-numeric:tabular-nums;}
+.track-name {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+
+.deck-bottom {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-shrink:0;
+  color:var(--ink);
+  gap:8px;
+}
+.transport {
+  display:flex;
+  gap:clamp(5px,1vw,12px);
+  align-items:center;
+}
+.mechanical {
+  border:1px solid #17212b;
+  border-radius:5px;
+  color:#fff;
+  background:linear-gradient(180deg,#58636c,#202930 55%,#111820);
+  box-shadow:0 3px 0 #070c10,0 5px 7px #0008,inset 0 1px 1px #ffffff55;
+  height:clamp(31px,7vh,47px);
+  min-width:clamp(37px,5vw,57px);
+  padding:0 8px;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:1px;
+  touch-action:manipulation;
+  transition:transform .08s,box-shadow .08s;
+}
+.mechanical:active,.mechanical.pressed {
+  transform:translateY(3px);
+  box-shadow:0 0 0 #000, inset 0 2px 5px #000;
+}
+.mechanical.play {background:linear-gradient(#e9a23c,#a95712);}
+
+.volume {
+  display:flex;align-items:center;gap:7px;
+  font-size:8px;font-weight:bold;
+  letter-spacing:1px;
+}
+.dial {
+  width:43px;height:43px;
+  border-radius:50%;
+  position:relative;
+  background:
+    repeating-conic-gradient(from 0deg,#c7cdd0 0deg 3deg,#68737b 3deg 6deg);
+  border:3px solid #34424c;
+  box-shadow:0 3px 5px #0008,inset 0 1px 2px #fff;
+  touch-action:none;
+}
+.dial:before {
+  content:"";
+  position:absolute;inset:8px;border-radius:50%;
+  background:radial-gradient(circle at 30% 25%,#cbd2d5,#59636a 55%,#1d252b);
+  border:1px solid #30383f;
+}
+.dial:after {
+  content:"";position:absolute;
+  width:2px;height:10px;left:50%;top:3px;
+  background:#ff9c32;border-radius:2px;
+  transform-origin:50% 18px;
+  transform:rotate(var(--dial-angle,-135deg));
+}
+
+.side-panel {
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:8px;
+  padding:11px 9px;
+  border-radius:13px;
+  background:linear-gradient(145deg,#303c47,#111820 65%,#29343d);
+  border:1px solid #ffffff30;
+  box-shadow:0 12px 30px #0009,inset 0 1px 2px #ffffff30;
+}
+
+.side-title {
+  text-align:center;
+  font-size:11px;font-weight:900;
+  letter-spacing:2px;color:#d4dce1;
+}
+.side-sub {
+  font-size:7px;color:#9ba9b4;text-align:center;
+  letter-spacing:2px;
+}
+.control {
+  border-top:1px solid #ffffff20;
+  padding-top:9px;
+}
+.control-title {
+  font-size:8px;color:#b9c5ce;
+  letter-spacing:1px;font-weight:bold;
+  margin-bottom:7px;
+}
+.toggle {
+  display:flex;justify-content:space-between;align-items:center;
+  gap:4px;font-size:9px;color:#fff;
+}
+.switch {
+  width:35px;height:19px;
+  border-radius:12px;
+  background:#111820;
+  border:1px solid #65717b;
+  padding:2px;
+  display:flex;align-items:center;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.switch:after {
+  content:"";width:13px;height:13px;
+  border-radius:50%;background:#aab3b9;
+  box-shadow:0 1px 3px #000;
+  transition:transform .2s;
+}
+.switch.on {background:#376344;}
+.switch.on:after {transform:translateX(15px);background:#83f1a8;}
+
+.color-grid {display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+.color-dot {
+  height:24px;border-radius:4px;
+  border:1px solid #ffffff77;
+  cursor:pointer;
+  box-shadow:inset 0 1px 2px #fff7;
+}
+.color-dot:active {transform:scale(.9);}
+.case-dots {display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+.case-dot {
+  height:22px;border-radius:4px;border:1px solid #ffffff70;
+}
+
+.file-btn {
+  border:1px solid #ff9a39;
+  background:linear-gradient(#e58d32,#9d5016);
+  color:white;
+  border-radius:5px;
+  padding:11px 5px;
+  font-size:9px;font-weight:900;
+  letter-spacing:1px;
+  cursor:pointer;
+}
+.file-btn:active {transform:scale(.97);}
+input[type=file] {display:none;}
+
+.deck-footer {
+  text-align:center;
+  color:#93a1ac;
+  font-size:7px;
+  letter-spacing:1px;
+  line-height:1.5;
+}
+.volume-number {font-size:9px;}
+
+.utility-bar {
+  position:fixed;
+  z-index:1500;
+  top:max(8px,env(safe-area-inset-top));
+  right:max(10px,env(safe-area-inset-right));
+  display:flex;
+  gap:8px;
+}
+.utility-button {
+  min-height:34px;
+  padding:0 12px;
+  border:1px solid #ffffff55;
+  border-radius:8px;
+  color:#fff;
+  background:linear-gradient(180deg,#394854,#111820);
+  box-shadow:0 3px 10px #0008,inset 0 1px 1px #ffffff30;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1px;
+  touch-action:manipulation;
+}
+.utility-button.active {
+  border-color:#ffb45c;
+  background:linear-gradient(180deg,#a65d20,#60300e);
+}
+.player.menu-hidden {
+  grid-template-columns:minmax(0,1fr);
+}
+.player.menu-hidden .side-panel {display:none;}
+body.is-locked .utility-button#lockButton {border-color:#ffb45c;}
+
+@media(max-height:420px) {
+  .player {grid-template-columns:minmax(0,1fr) 145px;gap:8px;}
+  .deck {padding:10px 17px;}
+  .cassette-area {padding:5px 0;}
+  .side-panel {padding:7px;}
+  .control {padding-top:5px;}
+  .label {padding:5px;}
+  .song-name {margin-top:4px;}
+  .progress-track {margin-top:4px;}
+  .mechanical {height:30px;}
+  .dial {width:35px;height:35px;}
+}
+
+@media(max-width:600px) {
+  .player {grid-template-columns:minmax(0,1fr) 120px;gap:7px;}
+  .side-panel {padding:7px 5px;}
+  .deck {padding:12px;}
+  .topbar {letter-spacing:1px;}
+  .label {left:24%;width:52%;}
+  .playlist {left:24%;width:52%;}
+}
+
+
+
+/* iPhone 17 landscape tuning + more photographic cassette materials */
+.deck {
+  background:
+    linear-gradient(118deg,rgba(255,255,255,.48),transparent 13%,transparent 77%,rgba(0,0,0,.42)),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),
+    linear-gradient(145deg,#c1cbd1 0%,#788b99 28%,#405462 57%,#d1d8dc 78%,#687985 100%);
+  border:1px solid #e6edf0a8;
+  box-shadow:0 24px 48px #000c,inset 0 1px 1px #fff9,inset 0 -8px 14px #0008;
+}
+.cassette {
+  background:
+    linear-gradient(125deg,#687078 0%,#20262b 23%,#424a50 48%,#151a1e 74%,#535b61 100%);
+  border:2px solid #aeb8bf;
+  border-radius:11px;
+  box-shadow:0 12px 22px #000c,0 2px 3px #ffffff38,inset 0 2px 5px #ffffff40,inset 0 -7px 10px #000b;
+}
+.cassette:after {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:6;border-radius:9px;
+  background:linear-gradient(112deg,#ffffff22 0%,transparent 17%,transparent 72%,#ffffff0d 100%);
+}
+.tape-window {
+  background:linear-gradient(135deg,#10171d,#26323b 45%,#0a0f13);
+  border:2px solid #090d10;
+  box-shadow:inset 0 2px 9px #000,0 0 0 1px #ffffff18;
+}
+.reel {
+  background:repeating-conic-gradient(#d5dadd 0deg 4deg,#68737a 4deg 8deg,#aeb8be 8deg 12deg);
+  border:4px solid #161d22;
+  box-shadow:0 0 0 2px #aab4ba,0 0 0 4px #11171c,inset 0 0 10px #000;
+}
+.label {
+  left:32%;top:24%;width:36%;height:52%;
+  padding:clamp(5px,.9vw,9px) clamp(6px,1vw,10px) 5px;
+  border-radius:2px;
+  background:
+    repeating-linear-gradient(0deg,#806d4b0b 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at 18% 12%,#fff9,transparent 54%),
+    linear-gradient(145deg,#eee2c4 0%,#d8c69f 100%);
+  box-shadow:0 2px 5px #000a,0 0 0 1px #7f7055aa,inset 0 1px 2px #fff9,inset 0 -2px 3px #806b4433;
+}
+.label-stripe {height:5px;opacity:.92;}
+.label-header {font-size:clamp(6px,.78vw,9px);letter-spacing:.7px;margin-top:3px;}
+.song-name {font-family:Arial,sans-serif;font-size:clamp(9px,1.35vw,15px);font-weight:800;letter-spacing:.15px;margin-top:5px;}
+.song-meta {font-size:7px;}
+.progress-track {height:3px;margin-top:5px;}
+.label-footer {font-size:6px;letter-spacing:.65px;margin-top:4px;}
+.playlist {left:32%;top:24%;width:36%;height:52%;}
+.cassette-brand {font-size:6px;letter-spacing:1.5px;bottom:6px;color:#d9e0e5a8;}
+.screw {background:radial-gradient(circle at 30% 25%,#fff,#9aa5ac 35%,#34414a 72%,#151b20);box-shadow:0 1px 3px #000c;}
+
+@media (orientation:landscape) and (max-width:950px) {
+  #app {
+    padding: max(45px,calc(env(safe-area-inset-top) + 40px))
+             max( max(8px,env(safe-area-inset-right)), 8px)
+             max(7px,env(safe-area-inset-bottom))
+             max( max(8px,env(safe-area-inset-left)), 8px);
+    align-items:center;
+  }
+  .player {
+    width:100%;
+    height: min(540px,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 58px));
+    min-height:300px;
+    grid-template-columns:minmax(0,1fr) 126px;
+    gap:8px;
+    margin:auto 0;
+  }
+  .deck {padding:10px 13px;border-radius:13px;}
+  .topbar {font-size:clamp(12px,1.7vw,17px);}
+  .model {font-size:6px;letter-spacing:1.3px;}
+  .status {font-size:7px;gap:5px;}
+  .cassette-area {padding:5px 2px;}
+  .cassette {width:min(100%,600px);height:min(100%,285px);min-height:145px;}
+  .side-panel {padding:8px 7px;gap:5px;border-radius:10px;}
+  .side-title {font-size:9px;letter-spacing:1.4px;}
+  .side-sub {font-size:6px;letter-spacing:1.2px;}
+  .control {padding-top:6px;}
+  .control-title {font-size:7px;margin-bottom:5px;}
+  .toggle {font-size:8px;}
+  .switch {width:31px;height:17px;}
+  .switch:after {width:11px;height:11px;}
+  .switch.on:after {transform:translateX(13px);}
+  .color-dot {height:19px;}
+  .file-btn {padding:8px 4px;font-size:8px;}
+  .deck-footer {font-size:6px;}
+  .mechanical {height:clamp(28px,8vh,38px);min-width:clamp(34px,4.7vw,48px);font-size:8px;}
+  .dial {width:34px;height:34px;}
+  .dial:before {inset:6px;}
+  .dial:after {height:8px;transform-origin:50% 15px;}
+  .volume {font-size:7px;gap:5px;}
+  .utility-bar {top:max(5px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));gap:6px;}
+  .utility-button {min-height:30px;padding:0 10px;font-size:9px;}
+}
+@media (orientation:landscape) and (max-height:380px) {
+  #app {padding-top:max(40px,calc(env(safe-area-inset-top) + 36px));}
+  .player {min-height:270px;height:calc(100dvh - 50px);grid-template-columns:minmax(0,1fr) 116px;}
+  .deck {padding:7px 10px;}
+  .cassette {min-height:125px;}
+  .label {top:22%;height:56%;}
+  .playlist {top:22%;height:56%;}
+  .side-panel {padding:5px;}
+  .control {padding-top:4px;}
+}
+
+</style>
+</head>
+
+<body>
+<div class="rotate">
+  <span>📱</span>
+  <b>OBRÓĆ IPHONE'A</b>
+  <small>Ten Walkman najlepiej działa w poziomie.</small>
+</div>
+
+<div class="utility-bar" aria-label="Ustawienia interfejsu">
+  <button class="utility-button" id="menuButton" type="button" aria-expanded="true">MENU −</button>
+  <button class="utility-button" id="lockButton" type="button" aria-pressed="false">🔓 LOCK</button>
+</div>
+
+<main id="app">
+<div class="player" id="player">
+
+<section class="deck" id="deck">
+
+  <div class="screws">
+    <div class="screwcol"><i class="screw"></i><i class="screw"></i></div>
+    <div class="screwcol"><i class="screw"></i><i class="screw"></i></div>
+  </div>
+
+  <header class="topbar">
+    <div>
+      <div class="brand"><span class="sony">SONY</span><span>WALKMAN</span></div>
+      <div class="model" id="modelName">STEREO CASSETTE PLAYER · TPS-L2</div>
+    </div>
+    <div class="status">
+      <span class="led" id="playLed"></span>
+      <span>BATT / PLAY</span>
+      <span id="battery">100%</span>
+    </div>
+  </header>
+
+  <div class="cassette-area">
+    <div class="cassette" id="cassette">
+
+      <div class="tape-window">
+        <div class="reel left" id="reelL"><div class="reel-core"></div></div>
+        <div class="reel right" id="reelR"><div class="reel-core"></div></div>
+        <div class="tape-strip"></div>
+      </div>
+
+      <div class="label" id="label">
+        <div class="label-stripe"></div>
+        <div class="label-header">
+          <span id="side">SIDE A</span>
+          <span id="trackCount">00 / 00</span>
+        </div>
+        <div class="song-name" id="songName">NO TAPE INSERTED</div>
+        <div class="song-meta">
+          <span id="elapsed">00:00</span>
+          <span id="duration">00:00</span>
+        </div>
+        <div class="progress-track" id="progressTrack">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="label-footer">
+          <span>CHROME POSITION</span>
+          <span>TYPE II · 90 MIN</span>
+        </div>
+      </div>
+
+      <div class="playlist" id="playlist">
+        <div class="playlist-head">
+          <span>MY CASSETTE · PLAYLIST</span>
+          <span id="closePlaylist">✕</span>
+        </div>
+        <div class="playlist-items" id="playlistItems"></div>
+      </div>
+
+      <div class="cassette-brand">HIGH POSITION · STEREO CASSETTE</div>
+    </div>
+  </div>
+
+  <div class="deck-bottom">
+    <div class="transport">
+      <button class="mechanical" id="prev">◀◀<br>REW</button>
+      <button class="mechanical play" id="play">▶<br>PLAY</button>
+      <button class="mechanical" id="pause">Ⅱ<br>PAUSE</button>
+      <button class="mechanical" id="next">▶▶<br>FF</button>
+    </div>
+    <div class="volume">
+      <span>VOL</span>
+      <div class="dial" id="dial"></div>
+      <span class="volume-number" id="volNumber">70</span>
+    </div>
+  </div>
+
+</section>
+
+<aside class="side-panel">
+  <div>
+    <div class="side-title">CONTROL</div>
+    <div class="side-sub">ANALOG AUDIO SYSTEM</div>
+  </div>
+
+  <div class="control">
+    <div class="control-title">SOUND ENHANCEMENT</div>
+    <div class="toggle">
+      <span>MEGA BASS</span>
+      <div class="switch" id="bassSwitch"></div>
+    </div>
+    <div style="margin-top:6px" class="toggle">
+      <span>TAPE HISS</span>
+      <div class="switch" id="hissSwitch"></div>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:8px;font-size:7px;color:#aab4bb">
+      <span><i class="led green" id="bassLed"></i> BASS</span>
+      <span><i class="led amber" id="hissLed"></i> HISS</span>
+    </div>
+  </div>
+
+  <div class="control">
+    <div class="control-title">BODY FINISH</div>
+    <div class="color-grid">
+      <div class="color-dot" style="background:linear-gradient(135deg,#c5d3dd,#536e84)" data-body="classic" title="TPS-L2"></div>
+      <div class="color-dot" style="background:linear-gradient(135deg,#fff052,#d8a600)" data-body="yellow" title="Sports"></div>
+      <div class="color-dot" style="background:linear-gradient(135deg,#555,#111)" data-body="black" title="DD9"></div>
+      <div class="color-dot" style="background:linear-gradient(135deg,#d2faff88,#466d7a88)" data-body="clear" title="Clear"></div>
+    </div>
+  </div>
+
+  <div class="control">
+    <div class="control-title">CASSETTE LABEL</div>
+    <div class="case-dots">
+      <div class="color-dot" style="background:#e8d6ac" data-label="classic"></div>
+      <div class="color-dot" style="background:#ebd04c" data-label="yellow"></div>
+      <div class="color-dot" style="background:#dceaf5" data-label="sony"></div>
+      <div class="color-dot" style="background:#303840" data-label="maxell"></div>
+    </div>
+  </div>
+
+  <button class="file-btn" id="fileButton">＋ PLIKI MP3</button>
+  <input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.wav,.aac" multiple>
+
+  <div class="deck-footer">
+    STEREO · AUTO REVERSE<br>
+    DESIGNED FOR ANALOG LOVERS
+  </div>
+</aside>
+</div>
+</main>
+
+<script>
+(() => {
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const audio = new Audio();
+audio.preload = "auto";
+audio.playsInline = true;
+
+let tracks = [];
+let current = 0;
+let playing = false;
+let volume = 0.7;
+let audioContext = null;
+let sourceNode = null;
+let gainNode = null;
+let bassFilter = null;
+let hissSource = null;
+let hissGain = null;
+let hissBuffer = null;
+let playlistOpen = false;
+let touchStart = 0;
+let lastTap = 0;
+let seekTimer = null;
+let menuHidden = false;
+let controlsLocked = false;
+
+const state = {
+  body: localStorage.getItem("walkmanBody") || "classic",
+  label: localStorage.getItem("walkmanLabel") || "classic",
+  bass: localStorage.getItem("walkmanBass") === "true",
+  hiss: localStorage.getItem("walkmanHiss") === "true"
+};
+
+const fmt = seconds => {
+  if (!Number.isFinite(seconds)) return "00:00";
+  const n = Math.max(0,Math.floor(seconds));
+  return String(Math.floor(n/60)).padStart(2,"0")+":"+
+         String(n%60).padStart(2,"0");
+};
+
+function updateDisplay() {
+  const track = tracks[current];
+  $("songName").textContent = track ? track.name : "NO TAPE INSERTED";
+  $("trackCount").textContent =
+    track ? `${String(current+1).padStart(2,"0")} / ${String(tracks.length).padStart(2,"0")}` : "00 / 00";
+  $("side").textContent = current % 2 === 0 ? "SIDE A" : "SIDE B";
+  $("duration").textContent = track ? fmt(audio.duration || track.duration) : "00:00";
+  $("elapsed").textContent = fmt(audio.currentTime);
+  $("progressFill").style.width =
+    audio.duration ? (audio.currentTime/audio.duration*100)+"%" : "0%";
+  $("playLed").classList.toggle("on",playing);
+  $("reelL").classList.toggle("playing",playing);
+  $("reelR").classList.toggle("playing",playing);
+}
+
+function renderPlaylist() {
+  $("playlistItems").innerHTML = "";
+  tracks.forEach((track,index) => {
+    const row = document.createElement("div");
+    row.className = "track"+(index===current?" active":"");
+    const number = document.createElement("span");
+    number.className = "track-num";
+    number.textContent = String(index+1).padStart(2,"0");
+    const name = document.createElement("span");
+    name.className = "track-name";
+    name.textContent = track.name;
+    row.append(number,name);
+    row.addEventListener("click",() => {
+      current = index;
+      loadTrack(true);
+      closePlaylist();
+    });
+    $("playlistItems").appendChild(row);
+  });
+}
+
+function openPlaylist() {
+  if (!tracks.length) {
+    $("fileInput").click();
+    return;
+  }
+  playlistOpen = true;
+  renderPlaylist();
+  $("playlist").classList.add("show");
+}
+
+function closePlaylist() {
+  playlistOpen = false;
+  $("playlist").classList.remove("show");
+}
+
+function unlockAudio() {
+  if (!audioContext) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioContext = new AC();
+
+    sourceNode = audioContext.createMediaElementSource(audio);
+    gainNode = audioContext.createGain();
+    bassFilter = audioContext.createBiquadFilter();
+
+    bassFilter.type = "lowshelf";
+    bassFilter.frequency.value = 115;
+    bassFilter.gain.value = state.bass ? 8 : 0;
+
+    sourceNode.connect(bassFilter);
+    bassFilter.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+
+    createHiss();
+    setVolume();
+  }
+
+  if (audioContext.state === "suspended") audioContext.resume();
+}
+
+function createHiss() {
+  const length = audioContext.sampleRate * 2;
+  hissBuffer = audioContext.createBuffer(1,length,audioContext.sampleRate);
+  const data = hissBuffer.getChannelData(0);
+
+  let previous = 0;
+  for (let i=0;i<length;i++) {
+    const white = Math.random()*2-1;
+    previous = previous*0.94 + white*0.06;
+    data[i] = previous * 0.35;
+  }
+
+  hissSource = audioContext.createBufferSource();
+  hissSource.buffer = hissBuffer;
+  hissSource.loop = true;
+
+  const filter = audioContext.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.value = 4500;
+
+  hissGain = audioContext.createGain();
+  hissGain.gain.value = 0;
+
+  hissSource.connect(filter);
+  filter.connect(hissGain);
+  hissGain.connect(audioContext.destination);
+  hissSource.start();
+  updateHiss();
+}
+
+function updateHiss() {
+  if (!audioContext || !hissGain) return;
+  const target = state.hiss && playing ? 0.025 : 0;
+  hissGain.gain.setTargetAtTime(target,audioContext.currentTime,0.12);
+}
+
+function setVolume() {
+  if (gainNode) gainNode.gain.value = volume;
+  audio.volume = gainNode ? 1 : volume;
+  $("volNumber").textContent = Math.round(volume*100);
+  $("dial").style.setProperty("--dial-angle",(-135+270*volume)+"deg");
+}
+
+function clickSound() {
+  unlockAudio();
+  if (!audioContext) return;
+
+  const osc = audioContext.createOscillator();
+  const g = audioContext.createGain();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(1300,audioContext.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(180,audioContext.currentTime+0.035);
+  g.gain.setValueAtTime(0.055,audioContext.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001,audioContext.currentTime+0.05);
+  osc.connect(g);
+  g.connect(audioContext.destination);
+  osc.start();
+  osc.stop(audioContext.currentTime+0.06);
+}
+
+async function playAudio() {
+  if (!tracks.length) {
+    $("fileInput").click();
+    return;
+  }
+  unlockAudio();
+  clickSound();
+  try {
+    await audio.play();
+    playing = true;
+  } catch(e) {
+    playing = false;
+    console.warn("Playback could not start:",e);
+  }
+  updateHiss();
+  updateDisplay();
+}
+
+function pauseAudio() {
+  clickSound();
+  audio.pause();
+  playing = false;
+  updateHiss();
+  updateDisplay();
+}
+
+function loadTrack(autoplay=false) {
+  if (!tracks.length || !tracks[current]) return;
+
+  audio.src = tracks[current].url;
+  audio.load();
+  $("cassette").classList.remove("inserted");
+  void $("cassette").offsetWidth;
+  $("cassette").classList.add("inserted");
+
+  updateDisplay();
+  renderPlaylist();
+
+  if (autoplay) playAudio();
+  else {
+    playing = false;
+    updateHiss();
+  }
+}
+
+function nextTrack() {
+  if (!tracks.length) return;
+  clickSound();
+  current = (current+1)%tracks.length;
+  loadTrack(true);
+}
+
+function previousTrack() {
+  if (!tracks.length) return;
+  clickSound();
+  if (audio.currentTime > 3) {
+    audio.currentTime = 0;
+    playAudio();
+  } else {
+    current = (current-1+tracks.length)%tracks.length;
+    loadTrack(true);
+  }
+}
+
+function addFiles(files) {
+  const incoming = Array.from(files).filter(f =>
+    f.type.startsWith("audio/") ||
+    /\.(mp3|m4a|wav|aac|ogg|flac)$/i.test(f.name)
+  );
+
+  if (!incoming.length) return;
+
+  tracks.forEach(t => URL.revokeObjectURL(t.url));
+  tracks = incoming.map(file => ({
+    name:file.name.replace(/\.[^.]+$/,""),
+    url:URL.createObjectURL(file),
+    duration:0
+  }));
+
+  current = 0;
+  renderPlaylist();
+  loadTrack(true);
+
+  tracks.forEach((track,index) => {
+    const probe = new Audio();
+    probe.preload = "metadata";
+    probe.src = track.url;
+    probe.addEventListener("loadedmetadata",() => {
+      track.duration = probe.duration;
+      if (index===current) updateDisplay();
+    },{once:true});
+  });
+}
+
+$("fileButton").addEventListener("click",() => {
+  clickSound();
+  $("fileInput").click();
+});
+
+$("fileInput").addEventListener("change",e => {
+  addFiles(e.target.files);
+  e.target.value = "";
+});
+
+$("play").addEventListener("click",playAudio);
+$("pause").addEventListener("click",pauseAudio);
+$("next").addEventListener("click",nextTrack);
+$("prev").addEventListener("click",previousTrack);
+
+audio.addEventListener("play",() => {
+  playing = true;
+  updateHiss();
+  updateDisplay();
+});
+audio.addEventListener("pause",() => {
+  playing = false;
+  updateHiss();
+  updateDisplay();
+});
+audio.addEventListener("timeupdate",updateDisplay);
+audio.addEventListener("loadedmetadata",updateDisplay);
+audio.addEventListener("ended",nextTrack);
+audio.addEventListener("error",() => {
+  playing = false;
+  updateDisplay();
+});
+
+$("label").addEventListener("click",e => {
+  if (e.target.closest("#progressTrack")) return;
+  if (playlistOpen) closePlaylist();
+  else openPlaylist();
+});
+
+$("cassette").addEventListener("touchend",e => {
+  const now = Date.now();
+  if (now-lastTap < 350) {
+    e.preventDefault();
+    $("fileInput").click();
+  }
+  lastTap = now;
+},{passive:false});
+
+$("cassette").addEventListener("dblclick",() => $("fileInput").click());
+
+$("closePlaylist").addEventListener("click",e => {
+  e.stopPropagation();
+  closePlaylist();
+});
+
+$("progressTrack").addEventListener("pointerdown",e => {
+  e.stopPropagation();
+  if (!audio.duration) return;
+  const rect = $("progressTrack").getBoundingClientRect();
+  const seek = ev => {
+    const fraction = Math.max(0,Math.min(1,(ev.clientX-rect.left)/rect.width));
+    audio.currentTime = fraction*audio.duration;
+    updateDisplay();
+  };
+  seek(e);
+  const move = ev => seek(ev);
+  const stop = () => {
+    window.removeEventListener("pointermove",move);
+    window.removeEventListener("pointerup",stop);
+  };
+  window.addEventListener("pointermove",move);
+  window.addEventListener("pointerup",stop);
+});
+
+$("bassSwitch").addEventListener("click",() => {
+  clickSound();
+  state.bass = !state.bass;
+  localStorage.setItem("walkmanBass",state.bass);
+  $("bassSwitch").classList.toggle("on",state.bass);
+  $("bassLed").classList.toggle("on",state.bass);
+  if (bassFilter && audioContext) {
+    bassFilter.gain.setTargetAtTime(state.bass?8:0,audioContext.currentTime,0.08);
+  }
+});
+
+$("hissSwitch").addEventListener("click",() => {
+  clickSound();
+  state.hiss = !state.hiss;
+  localStorage.setItem("walkmanHiss",state.hiss);
+  $("hissSwitch").classList.toggle("on",state.hiss);
+  $("hissLed").classList.toggle("on",state.hiss);
+  updateHiss();
+});
+
+const bodyModels = {
+  classic:["TPS-L2","--body1:#aebbc5;--body2:#536c81;--body3:#d5dde2;--ink:#17212b;"],
+  yellow:["WM-F45 SPORTS","--body1:#fff15b;--body2:#d8a900;--body3:#ffe449;--ink:#28230c;"],
+  black:["WM-DD9","--body1:#33383c;--body2:#101315;--body3:#41464a;--ink:#eee0a9;"],
+  clear:["CLEAR EDITION","--body1:#b1d6dcaa;--body2:#416d7aaa;--body3:#d6f1eaaa;--ink:#102b32;"]
+};
+
+function setBody(name) {
+  state.body = name;
+  localStorage.setItem("walkmanBody",name);
+  const [model,css] = bodyModels[name];
+  $("modelName").textContent = "STEREO CASSETTE PLAYER · "+model;
+  $("deck").classList.remove("black","yellow","clear");
+  if (name!=="classic") $("deck").classList.add(name);
+  css.split(";").forEach(part => {
+    const idx=part.indexOf(":");
+    if (idx>0) $("deck").style.setProperty(part.slice(0,idx).trim(),part.slice(idx+1).trim());
+  });
+
+  // Simulated internal PCB for the transparent edition.
+  $("deck").style.backgroundImage = name==="clear"
+    ? "repeating-linear-gradient(90deg,#ffffff15 0 1px,transparent 1px 3px),linear-gradient(135deg,#9bbdc4bb,#284650bb 55%,#a7c8c8bb),repeating-linear-gradient(0deg,transparent 0 25px,#b8e4a344 26px 28px)"
+    : "";
+}
+
+function setLabel(name) {
+  state.label = name;
+  localStorage.setItem("walkmanLabel",name);
+  $("label").classList.remove("yellow","sony","maxell");
+  if (name!=="classic") $("label").classList.add(name);
+}
+
+document.querySelectorAll("[data-body]").forEach(el => {
+  el.addEventListener("click",() => {
+    clickSound();
+    setBody(el.dataset.body);
+  });
+});
+document.querySelectorAll("[data-label]").forEach(el => {
+  el.addEventListener("click",() => {
+    clickSound();
+    setLabel(el.dataset.label);
+  });
+});
+
+let dialStartY = null;
+let dialStartVolume = volume;
+
+$("dial").addEventListener("pointerdown",e => {
+  e.preventDefault();
+  $("dial").setPointerCapture(e.pointerId);
+  dialStartY = e.clientY;
+  dialStartVolume = volume;
+});
+$("dial").addEventListener("pointermove",e => {
+  if (dialStartY===null) return;
+  volume = Math.max(0,Math.min(1,dialStartVolume+(dialStartY-e.clientY)/130));
+  setVolume();
+});
+$("dial").addEventListener("pointerup",() => dialStartY=null);
+$("dial").addEventListener("pointercancel",() => dialStartY=null);
+
+function setMenuHidden(hidden) {
+  menuHidden = !!hidden;
+  $("player").classList.toggle("menu-hidden",menuHidden);
+  $("menuButton").textContent = menuHidden ? "MENU +" : "MENU −";
+  $("menuButton").setAttribute("aria-expanded",String(!menuHidden));
+}
+
+function setControlsLocked(locked) {
+  controlsLocked = !!locked;
+  document.body.classList.toggle("is-locked",controlsLocked);
+  $("lockButton").textContent = controlsLocked ? "🔒 LOCKED" : "🔓 LOCK";
+  $("lockButton").classList.toggle("active",controlsLocked);
+  $("lockButton").setAttribute("aria-pressed",String(controlsLocked));
+}
+
+// Blokuj wyłącznie interaktywne elementy; przewijanie strony nadal działa.
+const protectedTargets = "button,.switch,.color-dot,.dial,.progress-track,.label,.cassette,.track,#closePlaylist,input";
+function guardLockedInteraction(event) {
+  if (!controlsLocked || event.target.closest("#lockButton")) return;
+  if (event.target.closest(protectedTargets)) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+  }
+}
+document.addEventListener("click",guardLockedInteraction,true);
+document.addEventListener("pointerdown",guardLockedInteraction,true);
+document.addEventListener("touchend",guardLockedInteraction,true);
+
+$("menuButton").addEventListener("click",() => {
+  if (controlsLocked) return;
+  setMenuHidden(!menuHidden);
+});
+$("lockButton").addEventListener("click",() => {
+  setControlsLocked(!controlsLocked);
+});
+
+function init() {
+  setBody(state.body);
+  setLabel(state.label);
+  $("bassSwitch").classList.toggle("on",state.bass);
+  $("hissSwitch").classList.toggle("on",state.hiss);
+  $("bassLed").classList.toggle("on",state.bass);
+  $("hissLed").classList.toggle("on",state.hiss);
+  setVolume();
+  setMenuHidden(false);
+  setControlsLocked(false);
+  updateDisplay();
+}
+init();
+
+window.addEventListener("pagehide",() => {
+  tracks.forEach(t => URL.revokeObjectURL(t.url));
+});
+})();
+</script>
+</body>
+</html>
